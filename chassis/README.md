@@ -2,7 +2,7 @@
 
 The [OpenSCAD model](melty_chassis.scad) is a 128 mm round printed shell, 34 mm tall, with a 4 mm wall with two bolt-on steel teeth. The wheels and motor shafts sit fully inside the wall, and the treads reach the floor through slots in both faces, so the robot drives either side up.
 
-Set `part` to `body`, `lid`, `tooth` or `tooth_cover` to export a printable or cuttable part, or `assembly` for a color-coded preview with stand-in components. The assembly also shows screws, nuts, inserts, the XT30 and routed wiring. Set `vendor_cad_dir` to a folder of vendor STLs (GY-521, Repeat screw switch, 5 mm LED) to use them in the preview. An empty path uses simple stand-ins. Vendor files are not part of this repo.
+Set `part` to `body`, `lid`, `tooth` or `tooth_cover` to export a printable or cuttable part, or `assembly` for a color-coded preview with stand-in components. Exports at the default parameters are in [`stl/`](stl): `body.stl` and `lid.stl` in print orientation, `tooth.stl` for cutting, and `tooth_cover.stl`. Re-export them after changing any parameter. The assembly also shows screws, nuts, inserts, the XT30 and routed wiring. Set `vendor_cad_dir` to a folder of vendor STLs (GY-521, Repeat screw switch, 5 mm LED) to use them in the preview. An empty path uses simple stand-ins. Vendor files are not part of this repo.
 
 ## Drive
 
