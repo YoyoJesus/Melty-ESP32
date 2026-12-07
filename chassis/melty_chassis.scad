@@ -1,5 +1,5 @@
 // Millimeters. Origin is the spin center at the floor underside. X is the drive axis, +Y is the battery side.
-part = "body"; // [body, lid, tooth, assembly]
+part = "body"; // [body, lid, tooth, tooth_cover, assembly]
 
 /* [Assembly preview] */
 preview_lid_lift = 0;
@@ -108,7 +108,7 @@ imu_holes_center = [-imu_chip_from_holes.x, -accelerometer_radius - imu_chip_fro
 tooth_angles = [tooth_angle, tooth_angle + 180];
 tooth_bolt_u = tooth_tab_inner + tooth_bolt_inset;
 
-assert(part == "body" || part == "lid" || part == "tooth" || part == "assembly", "Select body, lid, tooth, or assembly.");
+assert(part == "body" || part == "lid" || part == "tooth" || part == "tooth_cover" || part == "assembly", "Select body, lid, tooth, tooth_cover, or assembly.");
 assert(wheel_diameter > overall_height, "Tread must clear both faces.");
 assert(norm([tread_outer_x + wheel_clearance, motor_offset_y + wheel_diameter / 2 + wheel_clearance]) < inner_radius,
        "Wheels must sit inside the wall.");
@@ -291,6 +291,32 @@ module tooth_profile() {
 module tooth() {
     linear_extrude(tooth_thickness) tooth_profile();
 }
+
+cover_wall = 2;
+cover_fit = 0.4;
+strap_slot = [2.6, 8]; // MEASURE: strap thickness and width
+
+module tooth_cover() {
+    outer = radius + tooth_reach + cover_fit + cover_wall;
+    half = tooth_width / 2 + cover_fit + cover_wall;
+    z0 = -cover_fit - cover_wall;
+    h = tooth_thickness + 2 * (cover_fit + cover_wall);
+    loop = strap_slot[0] + 2 * cover_wall;
+    difference() {
+        translate([radius - 2, -half, z0]) cube([outer + loop - radius + 2, 2 * half, h]);
+        translate([0, 0, -cover_fit]) linear_extrude(tooth_thickness + 2 * cover_fit)
+            offset(delta = cover_fit) polygon([
+                [radius - 3, -tooth_width / 2], [radius, -tooth_width / 2],
+                [radius + tooth_reach, -tooth_tip_width / 2], [radius + tooth_reach, tooth_tip_width / 2],
+                [radius, tooth_width / 2], [radius - 3, tooth_width / 2]
+            ]);
+        translate([0, 0, z0 - 1]) cylinder(r = radius + 0.3, h = h + 2, $fn = 240);
+        translate([outer + cover_wall, -half - 1, tooth_thickness / 2 - strap_slot[1] / 2])
+            cube([strap_slot[0], 2 * half + 2, strap_slot[1]]);
+    }
+}
+
+assert(strap_slot[1] < tooth_thickness + 2 * (cover_fit + cover_wall) - 1, "Strap slot leaves no cover wall above and below.");
 
 module preview_item(name, tint) {
     if (preview_component == "all" || preview_component == name)
@@ -491,4 +517,5 @@ module assembly() {
 if (part == "body") body();
 if (part == "lid") translate([0, 0, overall_height]) rotate([180, 0, 0]) lid();
 if (part == "tooth") tooth();
+if (part == "tooth_cover") tooth_cover();
 if (part == "assembly") assembly();

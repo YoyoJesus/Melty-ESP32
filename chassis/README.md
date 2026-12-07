@@ -2,7 +2,7 @@
 
 The [OpenSCAD model](melty_chassis.scad) is a 128 mm round printed shell, 34 mm tall, with a 4 mm wall with two bolt-on steel teeth. The wheels and motor shafts sit fully inside the wall, and the treads reach the floor through slots in both faces, so the robot drives either side up.
 
-Set `part` to `body`, `lid` or `tooth` to export a printable or cuttable part, or `assembly` for a color-coded preview with stand-in components. The assembly also shows screws, nuts, inserts, the XT30 and routed wiring. Set `vendor_cad_dir` to a folder of vendor STLs (GY-521, Repeat screw switch, 5 mm LED) to use them in the preview. An empty path uses simple stand-ins. Vendor files are not part of this repo.
+Set `part` to `body`, `lid`, `tooth` or `tooth_cover` to export a printable or cuttable part, or `assembly` for a color-coded preview with stand-in components. The assembly also shows screws, nuts, inserts, the XT30 and routed wiring. Set `vendor_cad_dir` to a folder of vendor STLs (GY-521, Repeat screw switch, 5 mm LED) to use them in the preview. An empty path uses simple stand-ins. Vendor files are not part of this repo.
 
 ## Drive
 
@@ -25,6 +25,7 @@ Two teeth, opposite each other, keep the spinning mass balanced without a counte
 - **Fit:** the tooth slides in from outside through a slot in the wall and into a solid printed pillar. Two M3 countersunk bolts pass through the lid, the pillar, the tooth and the floor into nuts trapped in the floor. The same bolts also hold the lid. Impact loads go into the bolts in shear and into the pillar, not into the thin wall.
 - **Shape:** 18 mm wide where it leaves the shell, narrowing to a 10 mm flat tip 10 mm past the shell. The tip is symmetric, so it works in either spin direction. The longer reach puts more leverage on the two bolts, so check them for bending after every fight.
 - **Material:** hardened tool steel (O1 or A2, hardened and tempered) or AR500 plate both hold an edge and resist bending. Titanium (Grade 5) is about 44% lighter but softer at the tip. Each steel tooth is about 18.7 g, or about 10.5 g in titanium. Waterjet or laser cutting from the `tooth` export is the simplest route.
+- **Tooth covers (weapon lock):** the `tooth_cover` part is a snap-over cap for the exposed part of each tooth, seated against the shell, about 4 g in PETG. Print two in a high-visibility color (neon orange or yellow) and run one strap around the robot through the slot in both covers, so neither cover can come off in the pits. The slot fits a strap up to 8 mm wide and 2.6 mm thick (`strap_slot`). KSU section 4 requires a high-visibility lock and blade covers outside the arena, so fit the covers whenever the robot leaves the cage and confirm with officials at inspection that they accept them as the lock.
 - **Hazard Bot question:** KSU requires pre-approval when rotating weapon mass is over 50% of robot weight. On a melty the whole robot spins, so ask the organizers in writing whether that counts the whole robot or only the teeth. The [pre-approval request](../docs/meltdown-hazard-bot-preapproval.pdf) treats the whole robot as weapon mass and covers the retention, bearing load and burst containment checks the rules ask for.
 
 ## Electronics layout
