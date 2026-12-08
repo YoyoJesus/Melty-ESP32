@@ -54,4 +54,5 @@ Settings are tuned over USB at 115200 baud while disarmed. See the [bench guide]
 ## Docs
 
 - [Bench guide](docs/bench-guide.md): parts, wiring, i6 setup, calibration, and test steps
+- [Pit checklist](docs/pit-checklist.md): printable event-day checks
 - [Design](docs/superpowers/specs/2026-10-30-melty-esp32-design.md)
