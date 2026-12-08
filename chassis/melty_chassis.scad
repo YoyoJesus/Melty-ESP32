@@ -1,5 +1,5 @@
 // Millimeters. Origin is the spin center at the floor underside. X is the drive axis, +Y is the battery side.
-part = "body"; // [body, lid, tooth, tooth_cover, lock_box, lock_preview, assembly]
+part = "body"; // [body, lid, tooth, tooth_dxf, tooth_cover, lock_box, lock_preview, assembly]
 
 /* [Assembly preview] */
 preview_lid_lift = 0;
@@ -108,7 +108,7 @@ imu_holes_center = [-imu_chip_from_holes.x, -accelerometer_radius - imu_chip_fro
 tooth_angles = [tooth_angle, tooth_angle + 180];
 tooth_bolt_u = tooth_tab_inner + tooth_bolt_inset;
 
-assert(part == "body" || part == "lid" || part == "tooth" || part == "tooth_cover" || part == "lock_box" || part == "lock_preview" || part == "assembly", "Select body, lid, tooth, tooth_cover, lock_box, lock_preview, or assembly.");
+assert(part == "body" || part == "lid" || part == "tooth" || part == "tooth_dxf" || part == "tooth_cover" || part == "lock_box" || part == "lock_preview" || part == "assembly", "Select body, lid, tooth, tooth_dxf, tooth_cover, lock_box, lock_preview, or assembly.");
 assert(wheel_diameter > overall_height, "Tread must clear both faces.");
 assert(norm([tread_outer_x + wheel_clearance, motor_offset_y + wheel_diameter / 2 + wheel_clearance]) < inner_radius,
        "Wheels must sit inside the wall.");
@@ -553,6 +553,7 @@ module assembly() {
 if (part == "body") body();
 if (part == "lid") translate([0, 0, overall_height]) rotate([180, 0, 0]) lid();
 if (part == "tooth") tooth();
+if (part == "tooth_dxf") translate([-tooth_tab_inner, 0]) tooth_profile();
 if (part == "tooth_cover") tooth_cover();
 if (part == "lock_box") translate([0, 0, box_lift + box_floor]) lock_box();
 if (part == "lock_preview") lock_preview();
