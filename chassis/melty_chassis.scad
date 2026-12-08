@@ -1,5 +1,5 @@
 // Millimeters. Origin is the spin center at the floor underside. X is the drive axis, +Y is the battery side.
-part = "body"; // [body, lid, tooth, tooth_cover, assembly]
+part = "body"; // [body, lid, tooth, tooth_cover, lock_box, lock_preview, assembly]
 
 /* [Assembly preview] */
 preview_lid_lift = 0;
@@ -108,7 +108,7 @@ imu_holes_center = [-imu_chip_from_holes.x, -accelerometer_radius - imu_chip_fro
 tooth_angles = [tooth_angle, tooth_angle + 180];
 tooth_bolt_u = tooth_tab_inner + tooth_bolt_inset;
 
-assert(part == "body" || part == "lid" || part == "tooth" || part == "tooth_cover" || part == "assembly", "Select body, lid, tooth, tooth_cover, or assembly.");
+assert(part == "body" || part == "lid" || part == "tooth" || part == "tooth_cover" || part == "lock_box" || part == "lock_preview" || part == "assembly", "Select body, lid, tooth, tooth_cover, lock_box, lock_preview, or assembly.");
 assert(wheel_diameter > overall_height, "Tread must clear both faces.");
 assert(norm([tread_outer_x + wheel_clearance, motor_offset_y + wheel_diameter / 2 + wheel_clearance]) < inner_radius,
        "Wheels must sit inside the wall.");
@@ -294,16 +294,14 @@ module tooth() {
 
 cover_wall = 2;
 cover_fit = 0.4;
-strap_slot = [2.6, 8]; // MEASURE: strap thickness and width
 
 module tooth_cover() {
-    outer = radius + tooth_reach + cover_fit + cover_wall;
     half = tooth_width / 2 + cover_fit + cover_wall;
+    outer = radius + tooth_reach + cover_fit + cover_wall;
     z0 = -cover_fit - cover_wall;
     h = tooth_thickness + 2 * (cover_fit + cover_wall);
-    loop = strap_slot[0] + 2 * cover_wall;
     difference() {
-        translate([radius - 2, -half, z0]) cube([outer + loop - radius + 2, 2 * half, h]);
+        translate([radius - 2, -half, z0]) cube([outer - radius + 2, 2 * half, h]);
         translate([0, 0, -cover_fit]) linear_extrude(tooth_thickness + 2 * cover_fit)
             offset(delta = cover_fit) polygon([
                 [radius - 3, -tooth_width / 2], [radius, -tooth_width / 2],
@@ -311,12 +309,50 @@ module tooth_cover() {
                 [radius, tooth_width / 2], [radius - 3, tooth_width / 2]
             ]);
         translate([0, 0, z0 - 1]) cylinder(r = radius + 0.3, h = h + 2, $fn = 240);
-        translate([outer + cover_wall, -half - 1, tooth_thickness / 2 - strap_slot[1] / 2])
-            cube([strap_slot[0], 2 * half + 2, strap_slot[1]]);
     }
 }
 
-assert(strap_slot[1] < tooth_thickness + 2 * (cover_fit + cover_wall) - 1, "Strap slot leaves no cover wall above and below.");
+box_wall = 2.4;
+box_floor = 3;
+box_lift = 8;
+box_fit = 0.8;
+box_ring = [55, 63];
+box_rim = 14;
+tread_drop = wheel_diameter / 2 - axle_z;
+box_inner_r = radius + box_fit;
+box_outer_r = box_inner_r + box_wall;
+box_channel = [radius + tooth_reach + cover_fit + cover_wall + 1.5, tooth_width / 2 + cover_fit + cover_wall + 1];
+
+module lock_box() {
+    bottom = -box_lift - box_floor;
+    difference() {
+        translate([0, 0, bottom]) linear_extrude(box_rim - bottom) {
+            circle(r = box_outer_r, $fn = 180);
+            for (a = tooth_angles) rotate(a)
+                translate([0, -box_channel[1] - box_wall]) square([box_channel[0] + box_wall, 2 * (box_channel[1] + box_wall)]);
+        }
+        translate([0, 0, -box_lift]) cylinder(r = box_inner_r, h = box_rim + box_lift + 1, $fn = 180);
+        for (a = tooth_angles) rotate(a)
+            translate([0, -box_channel[1], -box_lift]) cube([box_channel[0], 2 * box_channel[1], box_rim + box_lift + 1]);
+    }
+    translate([0, 0, -box_lift - eps]) difference() {
+        cylinder(r = box_ring[1], h = box_lift + eps, $fn = 180);
+        translate([0, 0, -1]) cylinder(r = box_ring[0], h = box_lift + 2, $fn = 180);
+    }
+}
+
+assert(box_lift - tread_drop >= 3, "Treads would touch the lock box floor.");
+assert(box_ring[0] > sqrt(pow(tread_outer_x, 2) + pow(motor_offset_y + sqrt(pow(wheel_diameter / 2, 2) - pow(axle_z, 2)), 2)),
+    "Lock box ring sits under the part of a tread that hangs below the floor.");
+assert(box_rim > axle_z - tooth_thickness / 2 - cover_fit - cover_wall, "Lock box rim is too low to key the covered teeth.");
+assert(box_rim < overall_height - 6, "Lock box rim leaves too little of the robot to grab.");
+
+module lock_preview() {
+    color("#9aa4ad") body();
+    color("#7c8791") lid();
+    color("#ff6a13") for (a = tooth_angles) at_tooth(a) translate([0, 0, axle_z - tooth_thickness / 2]) tooth_cover();
+    color("#ffd21f") lock_box();
+}
 
 module preview_item(name, tint) {
     if (preview_component == "all" || preview_component == name)
@@ -518,4 +554,6 @@ if (part == "body") body();
 if (part == "lid") translate([0, 0, overall_height]) rotate([180, 0, 0]) lid();
 if (part == "tooth") tooth();
 if (part == "tooth_cover") tooth_cover();
+if (part == "lock_box") translate([0, 0, box_lift + box_floor]) lock_box();
+if (part == "lock_preview") lock_preview();
 if (part == "assembly") assembly();
